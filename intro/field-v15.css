@@ -1,0 +1,154 @@
+/* v15: the loading sheet. No words: a glass capsule filling with ink-green water, and a number.
+   Everything that moves here is a transform or an opacity, so the compositor keeps it moving
+   while the main thread is busy reading the scene. start.js supplies the progress as keyframes. */
+
+#home .fog-loader {
+  position:absolute;inset:0;z-index:8;display:grid;place-items:center;overflow:hidden;color:#2c3f33;
+  background:radial-gradient(120% 90% at 50% 34%,#efebdd 0%,#e5e2d5 46%,#d3d7c9 100%);
+  transition:opacity 1.05s cubic-bezier(.4,0,.2,1);
+}
+#home .fog-loader.is-leaving {opacity:0;pointer-events:none}
+
+/* The header carries words, so it waits until the sheet lifts. Pointing at it or tabbing
+   into it still brings it up, so the motion switch stays within reach during a long load. */
+body > .site-header {transition:color .3s,opacity .9s cubic-bezier(.4,0,.2,1)}
+body:has(#home .fog-loader:not([hidden],.is-leaving)) > .site-header:not(:hover,:focus-within) {opacity:0}
+
+/* Air behind the glass: a pale sun, two ridges and drifting mist, for the capsule to refract. */
+.loader-air {position:absolute;inset:0;pointer-events:none;transition:transform 1.5s cubic-bezier(.3,0,.2,1)}
+.fog-loader.is-leaving .loader-air {transform:scale(1.07)}
+.loader-air i {position:absolute;display:block;will-change:transform}
+.loader-air::after {content:"";position:absolute;inset:0;background:linear-gradient(180deg,#e2e1d500 58%,#dddecf 100%)}
+.air-sun {
+  left:50%;top:45%;width:min(86vmin,820px);aspect-ratio:1;margin:calc(min(86vmin,820px) / -2) 0 0 calc(min(86vmin,820px) / -2 + 6vw);
+  background:radial-gradient(closest-side,#fffbec 0%,#fbf5e2d9 20%,#f5efdc73 46%,#f0ecdc00 74%);
+  animation:loader-sun 13s ease-in-out infinite alternate;
+}
+.air-far {
+  left:-9%;bottom:0;width:118%;height:66%;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 400' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23aab9aa' stop-opacity='.5'/%3E%3Cstop offset='.8' stop-color='%23d9dccf' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%238ba28f' stop-opacity='.66'/%3E%3Cstop offset='.78' stop-color='%23d5dacb' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23a)' d='M0 150C90 120 150 60 250 70S400 150 520 130S700 20 820 40S1010 140 1200 90V400H0z'/%3E%3Cpath fill='url(%23b)' d='M0 214C80 196 130 150 220 150S330 118 420 84S540 60 620 104S760 176 850 150S1010 96 1090 118S1160 160 1200 168V400H0z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  animation:loader-drift-a 44s ease-in-out infinite alternate;
+}
+.air-near {
+  left:-9%;bottom:0;width:118%;height:45%;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 400' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23708a76' stop-opacity='.6'/%3E%3Cstop offset='.85' stop-color='%23cfd5c6' stop-opacity='.05'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23a)' d='M0 168C110 120 170 96 260 112S400 150 500 96S640 30 740 70S900 150 1000 110S1130 70 1200 96V400H0z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  animation:loader-drift-b 33s ease-in-out infinite alternate;
+}
+.air-mist {
+  left:-20%;top:33%;width:140%;height:30%;
+  background:radial-gradient(closest-side,#f4f0e3e0 0%,#f3efe299 38%,#f1eee100 100%);
+  animation:loader-mist 38s ease-in-out infinite alternate;
+}
+.air-mist-low {top:58%;height:34%;animation-duration:52s;animation-direction:alternate-reverse}
+@keyframes loader-sun {from {opacity:.82;transform:scale(.97)} to {opacity:1;transform:scale(1.06)}}
+@keyframes loader-drift-a {from {transform:translateX(-2.6%)} to {transform:translateX(2.6%)}}
+@keyframes loader-drift-b {from {transform:translateX(3.4%)} to {transform:translateX(-3.4%)}}
+@keyframes loader-mist {from {transform:translateX(-13%) scaleY(.9)} to {transform:translateX(13%) scaleY(1.12)}}
+
+.loader-sheet {position:relative;width:min(440px,72vw);transform:translateY(-3vh);animation:fog-loader-in .95s .05s cubic-bezier(.2,.7,.2,1) both}
+@keyframes fog-loader-in {from {opacity:0;transform:translateY(calc(-3vh + 10px))} to {opacity:1;transform:translateY(-3vh)}}
+
+/* The capsule: frosted glass with a bright rim, a shadow under it and light along the top. */
+.loader-glass {
+  position:relative;height:24px;padding:5px;border:1px solid #ffffffa6;border-radius:999px;overflow:hidden;
+  background:linear-gradient(180deg,#ffffff66 0%,#ffffff1f 44%,#f1eedf38 100%);
+  -webkit-backdrop-filter:blur(11px) saturate(185%) brightness(1.05);backdrop-filter:blur(11px) saturate(185%) brightness(1.05);
+  box-shadow:
+    inset 0 1px 0 #ffffffe6,inset 0 -6px 10px -7px #2c3f3352,inset 0 0 0 .5px #ffffff40,
+    0 1px 1px #2c3f3317,0 12px 26px -12px #26352b70,0 30px 56px -30px #26352b4d;
+}
+.loader-glass::before {
+  content:"";position:absolute;z-index:2;left:9px;right:9px;top:1.5px;height:36%;border-radius:999px;
+  background:linear-gradient(180deg,#ffffffbf,#ffffff00);pointer-events:none;
+}
+.loader-glass::after {
+  content:"";position:absolute;z-index:2;left:14px;right:14px;bottom:2px;height:1px;border-radius:1px;
+  background:linear-gradient(90deg,#ffffff00,#ffffff8c 30%,#ffffff8c 70%,#ffffff00);pointer-events:none;
+}
+/* A slow light crossing the glass, then a rest. */
+.loader-sheen {
+  position:absolute;z-index:3;top:0;bottom:0;left:0;width:36%;pointer-events:none;will-change:transform;
+  background:linear-gradient(104deg,#ffffff00 20%,#ffffff59 44%,#fffdf0b3 50%,#ffffff59 56%,#ffffff00 80%);
+  animation:loader-sheen 4.2s cubic-bezier(.45,0,.4,1) infinite;
+}
+@keyframes loader-sheen {0% {transform:translateX(-110%)} 62%,100% {transform:translateX(290%)}}
+
+/* The channel inside the glass, and the water in it. */
+.loader-well {
+  position:relative;z-index:1;height:100%;border-radius:999px;overflow:hidden;
+  background:linear-gradient(180deg,#2c3f3324 0%,#2c3f330f 55%,#ffffff2e 100%);
+  box-shadow:inset 0 1px 2px #2c3f3338,inset 0 0 0 .5px #2c3f3320;
+}
+.loader-fill {
+  position:absolute;inset:0;border-radius:999px;overflow:hidden;transform:translateX(-100%);will-change:transform;
+  background:linear-gradient(180deg,#9dbea4f0 0%,#5a8066eb 26%,#2f4b3af0 62%,#40614ceb 100%);
+  box-shadow:inset 0 1px 0 #e4f2dcc7,inset 0 -1px 1px #15241b70;
+}
+/* Light travelling through the water: long, soft and faint, so it reads as depth, not stripes. */
+.loader-fill i {
+  position:absolute;top:0;bottom:0;left:-180px;right:0;will-change:transform;
+  background:repeating-linear-gradient(100deg,#eef6dc00 0,#eef6dc00 70px,#eef6dc29 100px,#eef6dc00 130px,#eef6dc00 180px);
+  animation:loader-current 4.6s linear infinite;
+}
+@keyframes loader-current {to {transform:translateX(180px)}}
+/* The front of the water glows, and spills a little light into the empty channel ahead. */
+.loader-fill::after {
+  content:"";position:absolute;top:0;bottom:0;right:0;width:58px;
+  background:linear-gradient(90deg,#f3f7dd00,#eef5d566 62%,#fffbe6eb 100%);
+  animation:loader-front 1.9s ease-in-out infinite alternate;
+}
+.loader-front {position:absolute;inset:0;pointer-events:none;will-change:transform}
+.loader-front::before {
+  content:"";position:absolute;left:-10px;top:-50%;width:34px;height:200%;
+  background:radial-gradient(closest-side,#fffbe6c7,#f6f6dc52 45%,#f6f6dc00);
+  animation:loader-front 1.9s ease-in-out infinite alternate;
+}
+@keyframes loader-front {from {opacity:.55} to {opacity:1}}
+
+/* The number rides under the front of the water. Each digit is a strip that rolls. */
+.loader-rail {height:22px;margin:13px 6px 0;will-change:transform}
+.loader-count {
+  position:absolute;left:0;top:0;display:flex;align-items:baseline;transform:translateX(-50%);color:#2c3f33;
+  font:400 15px/1.35 "Segoe UI Variable Display","Segoe UI","SF Pro Display","Helvetica Neue",Arial,sans-serif;
+  font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum","lnum";letter-spacing:0;
+}
+.loader-digit {
+  position:relative;display:block;width:.6em;height:1.35em;overflow:hidden;text-align:center;
+  -webkit-mask-image:linear-gradient(180deg,#0000 0,#000 24%,#000 76%,#0000 100%);mask-image:linear-gradient(180deg,#0000 0,#000 24%,#000 76%,#0000 100%);
+}
+.loader-digit.digit-100 {position:absolute;right:100%;top:0}
+/* Strip lines are taller than the window, so halfway through a roll neither figure shows a
+   cut-off half: the old one slides out under the mask, then the new one slides in. */
+.loader-digit span {display:block;margin-top:-.425em;line-height:2.2em;white-space:pre;will-change:transform}
+.loader-unit {margin-left:.22em;font-size:.7em;letter-spacing:.04em;opacity:.6}
+
+/* Done: the capsule draws itself into a soft light, the light spreads into the fog, the sheet lifts. */
+.loader-bloom {
+  position:absolute;left:-18%;top:12px;width:136%;height:150px;margin-top:-75px;opacity:0;pointer-events:none;
+  background:radial-gradient(closest-side,#fffdf2 0%,#fcf7e6bf 28%,#f6f1de00 100%);
+}
+.fog-loader.is-done .loader-glass {animation:loader-melt .82s cubic-bezier(.5,0,.25,1) forwards}
+.fog-loader.is-done .loader-bloom {animation:loader-bloom 1.25s cubic-bezier(.3,0,.3,1) forwards}
+.fog-loader.is-done .loader-count {transition:opacity .4s;opacity:0}
+@keyframes loader-melt {
+  0% {opacity:1;transform:none}
+  28% {opacity:1;transform:scale(1.012,1.14)}
+  100% {opacity:0;transform:scale(.62,.5)}
+}
+@keyframes loader-bloom {
+  0% {opacity:0;transform:scale(1,.25)}
+  42% {opacity:.95;transform:scale(.72,.62)}
+  100% {opacity:0;transform:scale(.5,2)}
+}
+
+@media(max-width:520px) {
+  .loader-glass {height:22px}
+  .loader-count {font-size:14px}
+}
+/* Still: the capsule and the number stay, nothing drifts. start.js then sets the fill in steps. */
+@media(prefers-reduced-motion:reduce) {
+  .loader-air i,.loader-sheen,.loader-fill i,.loader-fill::after,.loader-front::before,.loader-sheet {animation:none}
+  .loader-sheen {display:none}
+  .fog-loader.is-done .loader-glass,.fog-loader.is-done .loader-bloom {animation:none}
+  .loader-air {transition:none}
+}

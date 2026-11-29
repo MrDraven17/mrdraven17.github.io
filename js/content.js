@@ -467,6 +467,85 @@ window.PORTFOLIO = {
       ],
       "description": "光线、材质与空间氛围的渲染练习。",
       "note": "三幅静帧与一段动态影像。"
+    },
+    {
+      "id": "guohou",
+      "title": "果候",
+      "category": "visual",
+      "label": "Visual identity design",
+      "count": 14,
+      "cover": "assets/visual/guohou/cover.webp",
+      "pdf": "documents/guohou.pdf",
+      "images": [
+        "assets/visual/guohou/page-01.jpg",
+        "assets/visual/guohou/page-02.jpg",
+        "assets/visual/guohou/page-03.jpg",
+        "assets/visual/guohou/page-04.jpg",
+        "assets/visual/guohou/page-05.jpg",
+        "assets/visual/guohou/page-06.jpg",
+        "assets/visual/guohou/page-07.jpg",
+        "assets/visual/guohou/page-08.jpg",
+        "assets/visual/guohou/page-09.jpg",
+        "assets/visual/guohou/page-10.jpg",
+        "assets/visual/guohou/page-11.jpg",
+        "assets/visual/guohou/page-12.jpg",
+        "assets/visual/guohou/page-13.jpg",
+        "assets/visual/guohou/page-14.jpg"
+      ],
+      "documents": [
+        {
+          "label": "PDF",
+          "url": "documents/guohou.pdf"
+        }
+      ],
+      "preview": [
+        "assets/visual/guohou/guohou-spring.webp",
+        "assets/visual/guohou/guohou-autumn.webp",
+        "assets/visual/guohou/guohou-winter.webp"
+      ]
+    },
+    {
+      "id": "xianghuo",
+      "title": "巷火",
+      "category": "visual",
+      "label": "Visual identity design",
+      "count": 21,
+      "cover": "assets/visual/xianghuo/cover.webp",
+      "pdf": "documents/xianghuo.pdf",
+      "images": [
+        "assets/visual/xianghuo/page-01.jpg",
+        "assets/visual/xianghuo/page-02.jpg",
+        "assets/visual/xianghuo/page-03.jpg",
+        "assets/visual/xianghuo/page-04.jpg",
+        "assets/visual/xianghuo/page-05.jpg",
+        "assets/visual/xianghuo/page-06.jpg",
+        "assets/visual/xianghuo/page-07.jpg",
+        "assets/visual/xianghuo/page-08.jpg",
+        "assets/visual/xianghuo/page-09.jpg",
+        "assets/visual/xianghuo/page-10.jpg",
+        "assets/visual/xianghuo/page-11.jpg",
+        "assets/visual/xianghuo/page-12.jpg",
+        "assets/visual/xianghuo/page-13.jpg",
+        "assets/visual/xianghuo/page-14.jpg",
+        "assets/visual/xianghuo/page-15.jpg",
+        "assets/visual/xianghuo/page-16.jpg",
+        "assets/visual/xianghuo/page-17.jpg",
+        "assets/visual/xianghuo/page-18.jpg",
+        "assets/visual/xianghuo/page-19.jpg",
+        "assets/visual/xianghuo/page-20.jpg",
+        "assets/visual/xianghuo/page-21.jpg"
+      ],
+      "documents": [
+        {
+          "label": "PDF",
+          "url": "documents/xianghuo.pdf"
+        }
+      ],
+      "preview": [
+        "assets/visual/xianghuo/xianghuo-1.webp",
+        "assets/visual/xianghuo/xianghuo-2.webp",
+        "assets/visual/xianghuo/xianghuo-3.webp"
+      ]
     }
   ]
 };

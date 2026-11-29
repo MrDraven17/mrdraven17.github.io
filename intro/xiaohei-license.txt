@@ -1,0 +1,56 @@
+蒜苗 · 雾里见字 / Suanmiao · Siamese cat
+本地版本 2026-11-29 v15（在 v14 体型和动作上重做猫脸、尾巴；v13 模型为底）
+
+形象参考
+汪鼎翊《摄影日记》网页图册第 115 页（前腿、胸腹、脸罩、耳与尾）和第 118 页（颊肉与下颌）。参考页保存在本版 assets/web/pages/2-115.webp、2-118.webp。
+
+一、模型、骨骼、蒙皮与步行动画
+Somali Cat Animated ver 1.2, by DreamNoms.
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+Author: https://sketchfab.com/DreamNoms
+Original model: https://sketchfab.com/3d-models/somali-cat-animated-ver-12-e185c3fd92b64c32b4515a32b29252fc
+取自 Allen Institute for AI Objaverse 1.0 镜像，原始文件 SHA-256
+52f3b3260d2610ba82e2b7fe0fd4a9e610a5a387f1b2d4c7c2419719ad3bd408
+本版使用作者的原始网格拓扑、骨骼层级和蒙皮权重，没有重画权重。顶点位置与骨骼静止位置按下面第 6 条改过。步行（Walk）、待机（Idle）、坐下（SitDown）、坐姿（Sit，原名 SittingIdle）、起立（StandUp）来自作者的原始剪辑，按第 7 条换算到新的骨骼长度。
+
+二、小跑动画的来源
+Toon Cat FREE, by Omabuarts Studio.
+Licensed under CC BY 4.0. https://creativecommons.org/licenses/by/4.0/
+Author: https://sketchfab.com/omabuarts
+Original model: https://sketchfab.com/3d-models/toon-cat-free-b2bd1ee7858444bda366110a2d960386
+取自 Objaverse 1.0 镜像，文件 SHA-256
+f76291f5d37d60fc58e8006a1111a5960958545fc4d9592988682ad3a9aaef81
+只使用其行走循环的运动数据，没有使用它的网格和贴图。
+
+三、奔跑动画的来源
+cat Rigged, by Vr-cvantorium.
+Licensed under CC BY 4.0. https://creativecommons.org/licenses/by/4.0/
+Author: https://sketchfab.com/Vr-cvantorium
+Original model: https://sketchfab.com/3d-models/cat-rigged-eccebebd5a60484eaa49036f8a4b6ed7
+取自 Objaverse 1.0 镜像，文件 SHA-256
+4af4d2849628cd21a9bbbeb191331713ec2fa4045be71cd43d2a1db3b436a63c
+只使用其奔跑循环的运动数据，没有使用它的网格。
+
+本地改编（均为对上述 CC BY 4.0 作品的修改）
+1. 毛色：保留作者手绘贴图的笔触明暗，按身体部位把橘色改成重点色暹罗。奶油色躯干，灰褐色脸罩、耳、四肢末端和尾巴。虹膜改为蓝色。
+2. 尾巴：索马里猫的蓬尾沿尾轴收细到原来的一半，长度缩到 86%。
+3. 删除原文件里的地面方块。骨骼的静止姿态改为绑定姿态。
+4. 小跑（Trot）与奔跑（Run）不是手写曲线，是把上面两段美术师制作的循环转移到本骨架上：四只爪的落点轨迹按腿长比例缩放后用两段骨 IK 求解，肩、髋高度按腿长归一，脊柱、颈、头和尾跟随来源的摆动。小跑的前后步幅放大到 1.45 倍。两段各 30 个采样。来源是卡通幼猫的行走和低面数猫的奔跑，体型与本模型不同，转移结果是近似。
+5. 运行时（intro/companion.js、intro/cat-paw-contacts.js）：步相按实际位移推进；走、小跑、跑三种步态带回差地切换，不按速度比例混合；着地的爪保存落点并重新求解腿链；停下后离位的爪逐只抬起再放下。
+6. v14 体型（2026-11-29）：每根骨骼带一个仿射变换（沿骨向拉长、垂直骨向收细），顶点按原蒙皮权重混合这些变换，骨骼静止位置同步移动，所以绑定仍然精确，没有用整体非等比缩放。四肢沿骨向 1.20 倍、粗细 0.80 至 0.88；躯干宽 0.82、深 0.84、长 0.94，后腹上收；颈部粗细 0.70；头 0.90，吻部略收尖；尾巴粗细 0.44 至 0.68、长 1.06。眼眶放大并修圆（宽 1.2、高 1.6）。删除原来透明的角膜球和竖缝瞳孔，另加本地制作的圆瞳孔、虹膜亮环、两处高光和可闭合的眼睑（一个变形目标，用于眨眼）。贴图在作者原图上重新分区上色，输出 2048 像素：脸罩改成一整块圆润的深色，耳朵深色，眼眶描深，头部去掉原图的虎斑碎点。
+7. v14 动画：所有剪辑逐帧换算到新骨架。关节的世界朝向保持不变，爪的落点按腿长比例缩放后重新做两段骨 IK，肩、髋高度按腿长归一。待机、步行和坐姿的前后爪间距拉开（前爪向前 0.22、后爪向后 0.42 个模型单位），尾巴在待机和步行时更竖直，颈部前倾 0.2 弧度。
+8. v14 运行时：取景器打开时猫在镜头画面内的地面上走动、张望、嗅闻、坐下、看镜头；镜头方向、俯仰和视角取自渲染这只猫的相机。
+9. v15 脸（2026-11-29）：头恢复原大小（1.0），颊下与下颌角向外补圆，下巴上收，吻部前段缩短到 0.7，头顶略隆；头部改用焊接后按面积加权的平滑法线，减少棱角感。眼睛不再是外凸的球：一块贴合头部曲面的手绘眼片（虹膜上深下浅、圆瞳孔放大、一大一小两处高光），上眼睑略压，上缘一条细眼线，下缘更细；可闭合眼睑保留。耳朵沿耳轴缩短到 0.84、耳根不变、耳尖收圆。贴图：脸罩以鼻吻为中心向眼周和颊部柔和变淡，额头和颊外侧留奶油色，脸罩颜色提亮；耳朵加深为海豹褐，耳内粉色收小、调暗。
+10. v15 尾巴：重做为沿骨轴的细圆管（根部半径 0.080、末端 0.058 个模型单位，约为 v14 粗细的六到七成），末端圆钝。每种步态有设计好的尾形：待机、步行、坐姿时自然下垂，末端略向上卷或绕在爪边；小跑与奔跑时抬到接近水平。来源动作只保留 8% 至 20% 的摆动。运行时只叠加很小的左右摆动，坐下时几乎不摆。
+11. v15 修正：嘴缝补成深色内面，避免浅色胸口从缝里透出来。四肢、躯干和全部步态数据与 v14 相同（步幅、落爪相位、爪垫高度逐项核对一致）。
+12. v16 颈与耳（2026-11-29，参照作者摄影日记 2-115、2-045、2-118、5-001 中的这只猫）：颈骨沿骨向缩到 0.50（约 0.93 → 0.47 个模型单位，头更贴肩），颈部粗细 0.78，颈部前倾 0.3 弧度。耳朵以耳根为支点重塑：沿高度 1.10、宽度 1.00、前后厚度 0.80，向内收 8 度、开口向前转 18 度，耳尖部分 0.82；即更竖直的等腰三角形、耳根宽、略向外张。贴图：耳杯朝前的一面画成浅灰奶油色带淡粉的耳内毛，四周留深色耳缘，耳背保持海豹褐。全部剪辑按新颈长重新换算，脸、尾巴、四肢与步态数据与 v15 相同。
+13. v16 运行时：点击或轻点猫会让它受惊（intro/companion.js 的 startle 与 hitTest，intro/director.js 判定点击）：耳朵后压外翻、尾巴一甩，转身朝背离镜头并偏向一侧的方向小跑或快跑约 1.5 至 3 米（避开石块、河岸和人身后的遮挡），停下回头看几秒，再恢复跟随或取景漫步。受惊过程中重复点击不再触发。
+
+没有使用的候选
+同一轮还下载并查看过 Tuxedo Cat Animated 2.0、Stripe the Cat、Mew 1.0（DreamNoms），Lowpoly Cat Animations（Zdzich），GATO FINAL 2020（VieriCarpio），Black Kitten model（zhaofengalagong），Cat v1.0（rhcreations），Black Cat（Mifan..Rice），Monster Cat - Roman Armor（LadyIReyna），Cat (enemy)（Mike Inel），Cute Little Kitty（Diskette96），A Kitten in a boot（Lynda.Tinhinane），以及旧版留下的 Siamese Cat（vinish.dev）。这些文件没有进入本版网站。
+
+动作背景资料
+Eadweard Muybridge, Plate Number 716. Cat; walking; change to galloping, 1887. National Gallery of Art, Washington.
+https://www.nga.gov/artworks/220470-plate-number-716-cat-walking-change-galloping
+用来核对足序和奔跑的两次腾空，没有从中取数据。

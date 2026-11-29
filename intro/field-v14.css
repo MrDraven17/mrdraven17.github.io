@@ -1,0 +1,98 @@
+/* v14: the loading sheet, quiet print cards and switch, and a viewfinder bar that answers the hand. */
+
+/* The loading sheet moved to field-v15.css. */
+
+/* Print cards: the card itself lifts and catches the light. No box is drawn around it. */
+#home .fog-card-hit {
+  appearance:none;margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font:inherit;
+  outline:none!important;-webkit-tap-highlight-color:transparent;
+}
+
+/* Motion switch: no ring around the whole control. Tab focus brightens the thumb instead. */
+#motion-toggle:focus-visible {outline:none!important}
+#motion-toggle:focus-visible .switch-thumb {box-shadow:1px 3px 7px #0003,inset 0 1px 0 #fff7,0 0 0 1.5px #f4f8e8c7}
+
+/* Viewfinder bar. */
+#home .finder-tools {--spring:linear(0,.36 9%,.84 20%,1.07 30%,1.12 37%,1.07 46%,1 57%,.985 66%,1 82%,1)}
+#home .finder-tools > * {animation:fog-tool-rise .52s both;animation-timing-function:cubic-bezier(.3,1.4,.5,1)}
+#home .finder-tools > .lens {animation-delay:.36s}
+#home .finder-tools > .release {animation-delay:.43s}
+#home .finder-tools > .leave-finder {animation-delay:.5s}
+@keyframes fog-tool-rise {from {opacity:0;transform:translateY(9px) scale(.94)} to {opacity:1;transform:none}}
+
+/* Focal lengths: one cream thumb slides between the stops, like the index of a lens ring. */
+.finder-tools .lens {position:relative;isolation:isolate;min-width:0;touch-action:none;-webkit-user-select:none;user-select:none}
+/* The numerals invert where the thumb lies under them, also while it is in transit. */
+.finder-tools .lens label {z-index:1;mix-blend-mode:difference}
+.finder-tools .lens span {transition:color .24s,background-color .2s,transform .34s cubic-bezier(.3,1.5,.5,1)}
+.finder-tools .lens :checked + span {background:transparent;color:#f1efdf}
+.finder-tools .lens label:hover :not(:checked) + span {color:#fffdf2;background:#f1efdf17}
+.finder-tools .lens label:active span {transform:scale(.93);transition-duration:.24s,.2s,.08s}
+.lens-thumb {
+  position:absolute;z-index:0;top:0;bottom:0;left:0;width:var(--w,50px);pointer-events:none;
+  transform:translateX(var(--x,0px));
+  transition:transform .56s cubic-bezier(.3,1.45,.5,1),width .34s cubic-bezier(.3,.9,.3,1);
+  transition-timing-function:var(--spring),cubic-bezier(.3,.9,.3,1);
+}
+.lens-thumb::before {
+  content:"";position:absolute;inset:0;border-radius:20px;
+  background:linear-gradient(180deg,#f5f2e3,#e5e1cb);
+  box-shadow:inset 0 1px 0 #fffdf4,inset 0 -1px 2px #7a7a5c47,0 1px 3px #0b141070;
+  transition:transform .4s cubic-bezier(.3,1.6,.5,1);
+}
+.lens-thumb::after {content:"";position:absolute;left:50%;top:3px;width:1px;height:4px;margin-left:-.5px;background:#172a2259}
+.lens:active .lens-thumb::before {transform:scale(1.04,.93);transition-duration:.09s}
+.lens.is-dragging .lens-thumb::before {transform:scale(1.07,.9)}
+.lens-thumb:is(.is-placing,.is-dragging) {transition:none}
+.lens.is-dragging,.lens.is-dragging label,.lens.is-dragging input {cursor:grabbing!important}
+
+/* Shutter release: a collar and a plunger. It sinks under the finger and springs back. */
+#home .finder-tools .release {
+  position:relative;flex-shrink:0;border:2px solid #fff5d8;background:transparent;box-shadow:none;
+  transition:border-color .2s,box-shadow .25s;
+}
+.finder-tools .release i {
+  position:absolute;inset:3px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 38% 30%,#f8f6e9,#e6e3cf 60%,#cfccb3);
+  box-shadow:inset 0 -2px 3px #5c5a3c33,0 1px 2px #0b141066;
+  transition:transform .5s cubic-bezier(.3,1.75,.5,1),filter .2s;
+}
+#home .finder-tools .release:hover {border-color:#fff}
+.finder-tools .release:hover i {transform:scale(1.045)}
+#home .finder-tools .release:active {background:transparent}
+.finder-tools .release:active i {transform:scale(.82);filter:brightness(.86);transition:transform .07s ease-out,filter .07s}
+/* Keyboard focus in the bar is drawn on the control itself, not as a ring around it. */
+#home .finder-tools :is(.release,.leave-finder):focus-visible {outline:none!important}
+#home .finder-tools .release:focus-visible {box-shadow:0 0 0 3px #fff5d833}
+.finder-tools .leave-finder:focus-visible {background:#f1efdf24}
+#home .finder-tools .release.is-half {border-color:#d6ecae;box-shadow:0 0 0 3px #d6ecae2b}
+.finder-tools .release.is-fired i {animation:fog-release-fire .5s cubic-bezier(.3,1.5,.5,1) both}
+.finder-tools .release.is-fired::after {
+  content:"";position:absolute;inset:-2px;border-radius:50%;border:1.5px solid #fff5d8;pointer-events:none;
+  animation:fog-release-ring .56s ease-out both;
+}
+.finder-tools .release:disabled {cursor:default}
+@keyframes fog-release-fire {0% {transform:scale(.8);filter:brightness(.82)} 100% {transform:none;filter:none}}
+@keyframes fog-release-ring {from {opacity:.85;transform:scale(1)} to {opacity:0;transform:scale(1.55)}}
+
+/* Lower the camera. */
+#home .finder-tools .leave-finder {
+  display:flex;align-items:center;gap:7px;padding:9px 12px 9px 10px;border-radius:18px;
+  transition:background-color .2s,color .2s,transform .34s cubic-bezier(.3,1.5,.5,1);
+}
+.finder-tools .leave-finder::before {
+  content:"";width:6px;height:6px;margin-top:-3px;border:solid currentColor;border-width:0 1.5px 1.5px 0;
+  transform:rotate(45deg);opacity:.72;transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .2s;
+}
+.finder-tools .leave-finder:hover {background:#f1efdf1c;color:#fffdf2}
+.finder-tools .leave-finder:hover::before {transform:translateY(2px) rotate(45deg);opacity:1}
+.finder-tools .leave-finder:active {transform:scale(.94) translateY(1px);background:#f1efdf2b;transition-duration:.2s,.2s,.07s}
+.viewfinder.is-leaving,#home .viewfinder.is-leaving .finder-tools {pointer-events:none}
+#home .viewfinder.is-leaving .finder-tools {animation:fog-tools-out .24s cubic-bezier(.5,0,.8,.5) both}
+#home .viewfinder.is-leaving .finder-tools > * {animation:none}
+.viewfinder.is-leaving .finder-frame,.viewfinder.is-leaving::before {animation:fog-finder-out .2s ease-in both}
+@keyframes fog-tools-out {from {opacity:1;transform:translate(-50%,0)} to {opacity:0;transform:translate(-50%,16px) scale(.97)}}
+@keyframes fog-finder-out {from {opacity:1} to {opacity:0;transform:scale(1.02)}}
+@media(max-width:520px) {
+  #home .finder-tools .leave-finder {padding:9px 8px 9px 6px;gap:5px}
+}

@@ -1,0 +1,16 @@
+#home .fog-loader {
+  position:absolute;inset:0;z-index:8;display:grid;place-items:center;overflow:hidden;color:#24352b;
+  background:#eceade;
+  transition:opacity 1.1s cubic-bezier(.4,0,.2,1);
+}
+#home .fog-loader.is-leaving {opacity:0;pointer-events:none}
+body > .site-header {transition:color .3s,opacity .9s cubic-bezier(.4,0,.2,1)}
+body:has(#home .fog-loader:not([hidden],.is-leaving)) > .site-header:not(:hover,:focus-within) {opacity:0}
+
+.loader-sheet{width:min(360px,62vw)}
+.loader-line{position:relative;height:6px}
+.loader-line::before{content:"";position:absolute;inset:2px 0;background:radial-gradient(ellipse closest-side,#606b5360,transparent)}
+.loader-fill{display:block;position:relative;height:100%;transform:scaleX(0);transform-origin:left;filter:drop-shadow(0 0 3px #c5bc80)}
+.loader-fill::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse closest-side,#fffbe2 0%,#f1e7b7 30%,#889374 63%,#65735a80 83%,transparent 100%)}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){body.cursor-ready #home.fog-intro,body.cursor-ready #home.fog-intro *{cursor:none!important}body.cat-hover.cursor-ready #cursor-ring{animation:cat-gather .85s ease-in-out infinite}}
+@keyframes cat-gather{0%,100%{width:32px;height:32px;opacity:.9}65%{width:12px;height:12px;opacity:.4}}

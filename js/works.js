@@ -93,6 +93,7 @@
     preview = window.createHoverPreview({
       eligible: () => !!(window.PortfolioMotion && window.PortfolioMotion.enabled) &&
                       !document.hidden && !dialog.open,
+      focusOnEnter: ({card}) => card.classList.contains("vi-project"),
       dwell: 520, settle: 700,
       focus: function (item) {
         document.body.classList.add("previewing");

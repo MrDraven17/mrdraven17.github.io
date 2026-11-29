@@ -1,0 +1,68 @@
+.fog-canvas {outline:none;touch-action:pan-y}
+.fog-canvas:focus-visible {outline:1px solid #d3c5a5;outline-offset:-3px}
+#home.fog-intro .fog-canvas,#home.fog-intro .fog-canvas canvas {cursor:grab}
+#home.fog-intro .fog-canvas:active,#home.fog-intro .fog-canvas:active canvas {cursor:grabbing}
+#home .field-guide,#home .field-photo,#home .field-stick,#home .viewfinder {position:absolute;z-index:4}
+#home .field-guide {
+  left:var(--pad);bottom:max(24px,4.3vh);display:grid;
+  grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,34px);gap:4px;
+}
+.field-guide button {
+  appearance:none;display:grid;place-items:center;touch-action:none;
+  width:36px;height:34px;border:1px solid #fff9e594;border-radius:8px;
+  color:#fffdf6;background:linear-gradient(155deg,#f8f5dd44,#263a323d);
+  box-shadow:inset 0 1px 0 #ffffff45,0 2px 8px #14241c27;
+  backdrop-filter:blur(7px);text-shadow:0 1px 3px #13261e;
+  font:550 14px/1 system-ui,sans-serif;cursor:pointer;
+}
+.field-guide [data-key="KeyW"] {grid-column:2}
+.field-guide [data-key="KeyA"] {grid-column:1;grid-row:2}
+.field-guide [data-key="KeyS"] {grid-column:2;grid-row:2}
+.field-guide [data-key="KeyD"] {grid-column:3;grid-row:2}
+.field-guide button.is-held,.field-guide button:active {background:#e6e8cd90;color:#24382c;text-shadow:none;transform:translateY(1px)}
+.needs-direction .field-guide [data-key="KeyW"] {animation:fog-key-cue 1.65s ease-in-out infinite}
+@keyframes fog-key-cue {
+  0%,100% {box-shadow:inset 0 1px 0 #fff6,0 1px 5px #16261b33}
+  50% {background-color:#edf2cf91;box-shadow:0 0 0 2px #fff9d6cf,0 0 13px #fff3c693}
+}
+.field-photo {right:var(--pad);top:50%;transform:translateY(-50%)}
+.photo-enter,.finder-tools,.proof-tools button {border:1px solid #fff4d666;background:#27372edb;color:#fffbeb;box-shadow:0 2px 12px #17221b1c}
+.photo-enter {display:grid;place-items:center;width:47px;height:47px;padding:0;border-radius:50%;cursor:pointer}
+.photo-enter:hover,.proof-tools button:hover {background:#192c23}
+.field-stick {width:88px;height:88px;bottom:max(24px,4vh);left:var(--pad);display:none;place-items:center;touch-action:none;border-radius:50%;border:1px solid #ffffdf96;background:#2c3a312e;backdrop-filter:blur(5px)}
+.field-stick i {display:block;width:34px;height:34px;border:1px solid #fff2cebd;background:#e3dec088;border-radius:50%;pointer-events:none}
+.field-stick span {position:absolute;top:2px;left:0;width:100%;text-align:center;color:#fffce5;font:600 21px/1 system-ui;opacity:.55;pointer-events:none}
+.needs-direction .field-stick span {animation:fog-stick-arrow 1.65s ease-in-out infinite}
+.needs-direction .field-stick i {animation:fog-stick-up 1.65s ease-in-out infinite}
+@keyframes fog-stick-up {0%,100%{transform:translateY(0)}50%{transform:translateY(-8px);background:#fbf4cda8}}
+@keyframes fog-stick-arrow {0%,100%{opacity:.35}50%{opacity:1}}
+.finder-tools button,.proof-tools button {cursor:pointer}
+.finder-open .fog-bottom,.finder-open .fog-cards,.finder-open .fog-lab {display:none!important}
+body:has(.finder-open)>.site-header {visibility:hidden}
+.finder-open .fog-canvas,.finder-open .fog-canvas canvas {touch-action:none}
+.viewfinder {inset:0;pointer-events:none}
+.finder-frame {position:absolute;inset:8% 8% 15%;border:1px solid #fff9de88;
+background:linear-gradient(90deg,transparent 33.22%,#fff7df51 33.32%,transparent 33.43%,transparent 66.57%,#fff7df51 66.68%,transparent 66.79%),linear-gradient(transparent 33.22%,#fff7df51 33.32%,transparent 33.43%,transparent 66.57%,#fff7df51 66.68%,transparent 66.79%)}
+.finder-frame i {width:26px;height:26px;border:1px solid #f9f9e7c7;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 0 2px #26332b8c}
+.finder-tools {pointer-events:auto;position:absolute;bottom:max(17px,3.4vh);left:50%;transform:translateX(-50%);display:flex;gap:20px;align-items:center;border-radius:36px;padding:7px 17px;font:13px "Microsoft YaHei",sans-serif;white-space:nowrap}
+.finder-tools label {display:flex;gap:6px;align-items:center}
+.finder-tools select,.finder-tools .leave-finder {font:inherit;border:0;border-radius:3px;color:#fff7dd;background:#24352e;padding:5px 4px}
+.finder-tools .release {height:42px;width:42px;padding:0;border:2px solid #fff5d8;background:#eae9d7;border-radius:50%;box-shadow:inset 0 0 0 3px #334239}
+.finder-tools .release:active {background:#cab685}
+.field-dialog {max-width:92vw;max-height:91svh;padding:0;border:none;background:transparent;color:#29372d;overflow:visible}
+.field-dialog::backdrop {background:#101d1bbb;backdrop-filter:blur(5px)}
+.photo-proof {width:max-content;max-width:min(88vw,1020px);border:8px solid #f1ecdc;background:#f1ecdc;box-shadow:0 16px 76px #0f1c1b73}
+.photo-proof img {display:block;max-width:100%;max-height:67svh;width:auto;height:auto}
+.photo-dialog[open] {width:fit-content;height:fit-content;max-width:92vw;margin:auto;padding:0;display:block;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;overflow:visible}
+.photo-dialog .photo-proof {width:calc(min(1000px,88vw - 16px,66svh * var(--exposure-ratio,1.5)) + 16px);max-width:88vw}
+.photo-dialog .photo-proof img {width:100%;height:auto;max-height:none}
+.proof-tools {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 3px 4px}
+.proof-tools span {font:13px "Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+.proof-tools button {padding:9px 15px;border-radius:20px;flex-shrink:0;font:14px "Microsoft YaHei",sans-serif}
+@media(pointer:coarse),(max-width:760px) {
+  #home .field-guide {display:none}
+  .field-stick:not([hidden]) {display:grid}
+  .field-photo {right:var(--pad);top:54%}
+  .proof-tools {flex-wrap:wrap;gap:5px}
+}
+@media(max-height:460px){.field-stick {width:64px;height:64px}}

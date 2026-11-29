@@ -3,6 +3,16 @@
   "use strict";
   const $ = selector => document.querySelector(selector);
   const $$ = selector => Array.from(document.querySelectorAll(selector));
+  // Do not fetch About photography until the section first enters the viewport.
+  const about = $("#about");
+  const aboutPictures = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    about.querySelectorAll("template[data-about-image]").forEach(template => {
+      template.replaceWith(template.content);
+    });
+    aboutPictures.disconnect();
+  }, { rootMargin: "0px 0px -2px 0px" });
+  aboutPictures.observe(about);
   function closeMenu() {
     $("#navigation").classList.remove("open");
     $("#menu-toggle").setAttribute("aria-expanded", "false");
@@ -19,7 +29,7 @@
     const height = document.documentElement.scrollHeight - innerHeight;
     $("#progress").style.transform = "scaleX(" + (height > 0 ? Math.min(1,Math.max(0,scrollY / height)) : 0) + ")";
     let active = "home";
-    ["home", "selected", "works", "about", "contact"].forEach(id => {
+    ["home", "about", "selected", "works", "contact"].forEach(id => {
       if (document.getElementById(id).getBoundingClientRect().top < innerHeight * .4) active = id;
     });
     $$("#navigation a").forEach(link => {
@@ -29,13 +39,16 @@
     });
     // 根据导航下方的实际展区选择深浅文字，不给照片加白色硬边。
     const probe = 32;
-    const dark = ["#home",".exhibit-current","#contact"].some(selector => {
+    const original = document.querySelector(".original-opening");
+    const darkHome = original && !original.hidden && $("#about").getBoundingClientRect().top > probe;
+    const dark = darkHome || [".exhibit-current","#contact"].some(selector => {
       const bounds = $(selector).getBoundingClientRect();
       return bounds.top <= probe && bounds.bottom > probe;
     });
     document.body.classList.toggle("over-dark",dark);
     scheduled = false;
   }
+  document.addEventListener("portfolio:opening", updateScroll);
   addEventListener("scroll", function () {
     if (!scheduled) { scheduled = true; requestAnimationFrame(updateScroll); }
   }, { passive: true });

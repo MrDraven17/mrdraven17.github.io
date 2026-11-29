@@ -13,5 +13,15 @@
   function add(src,next){var script=document.createElement('script');script.src=src;script.onload=next||null;script.onerror=function(){window.spaceFailure('三维资源加载失败，请重新加载。');};document.head.appendChild(script);}
   // The park scene's data (scene + textures as data URLs) comes first so it also works from file://.
   if(document.getElementById('space-app').dataset.scene==='park')add('assets/park-r04/data.js?v=2',function(){add('js/park-r04.bundle.js?v=2');});
-  else add('js/space.bundle.js?v=ef9daed9f01e');
+  else {
+    add('js/space.bundle.js?v=ef9daed9f01e');
+    var detail = document.createElement('script');
+    if (location.protocol === 'file:') {
+      detail.src = 'js/scene-detail-v5.bundle.js';
+    } else {
+      detail.type = 'module';
+      detail.src = 'js/scene-detail-v5.js?v=f3de286d25e6';
+    }
+    document.head.appendChild(detail);
+  }
 })();

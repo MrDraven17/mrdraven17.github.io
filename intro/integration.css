@@ -1,0 +1,9 @@
+/* The film and the portfolio share the same document and native scroll. */
+.curtain > #home.fog-intro { position: sticky; top: 0; }
+.curtain > .intro-burn { position: relative; z-index: 4; }
+.curtain > .intro-burn.at-rest { visibility: hidden; }
+#home.fog-intro, #home.fog-intro * { cursor: auto; }
+#home.fog-intro :is(a, button), #home.fog-intro :is(a,button) * { cursor: pointer; }
+#navigation .hero-motion { position: static; margin: 0; color: inherit; }
+#navigation .hero-motion .switch-track { color: #fff; background-color: #687269; }
+.over-dark #navigation .hero-motion { color: inherit; }

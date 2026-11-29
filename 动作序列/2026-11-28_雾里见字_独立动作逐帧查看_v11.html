@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>雾里见字 · 独立动作序列</title>
+<style>
+:root{color-scheme:light;font-family:"Microsoft YaHei",system-ui,sans-serif;font-size:16px;color:#283b34;background:#f6f4ed}
+*{box-sizing:border-box}body{margin:0}main{max-width:1420px;margin:auto;padding:26px clamp(14px,4vw,64px) 32px}
+header{display:flex;justify-content:space-between;gap:14px;align-items:baseline;flex-wrap:wrap}h1{font-size:clamp(24px,3.1vw,42px);letter-spacing:-.04em;margin:0;font-weight:650}
+.links{display:flex;gap:18px;align-items:center;flex-wrap:wrap}a{color:#345143;text-underline-offset:4px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:23px 0 12px}button,select{font:inherit;border:1px solid #a5ada5;background:transparent;color:inherit;border-radius:4px;padding:7px 13px;cursor:pointer}nav button[aria-pressed=true],#play{background:#29483a;border-color:#29483a;color:white}
+.screen{position:relative;border:1px solid #d3d3c6;background:#e8e6de;min-height:230px;text-align:center;display:grid;place-items:center}
+#picture{display:block;width:100%;height:min(61vh,680px);object-fit:contain}#error{position:absolute;padding:12px;background:#fff4e1}
+.controls{display:flex;gap:10px;align-items:center;margin:14px 0;flex-wrap:wrap}
+#timeline{flex:1;min-width:150px;accent-color:#395844;cursor:pointer}output{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;min-width:10ch}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;color:#536257;font-size:14px;padding-top:11px;border-top:1px solid #d0d5c9}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #a36735;outline-offset:2px} #motion-note{margin:0}
+@media(max-width:660px){main{padding-top:16px}nav{margin-top:17px}.screen{min-height:150px}#picture{height:auto;min-height:150px;max-height:63vh}#timeline{order:7;flex-basis:100%}.controls{gap:7px}.links{font-size:14px}}
+</style></head><body><main>
+<header><h1>独立动作序列</h1><div class="links"><a href="2026-11-28_雾里见字_六组动作原速与半速回放_v11.mp4">连续回放</a><a href="2026-11-28_雾里见字_四张标注动作对照_v11.jpg">标注图复查</a><a href="2026-11-28_雾里见字_脸颈与双手肤色对照_v11.jpg">肤色对照</a><a href="2026-11-28_雾里见字_蒜苗体型与日记对照_v11.jpg">蒜苗与日记</a></div></header>
+<nav id="actions" aria-label="选择动作"></nav><div class="screen"><img id="picture" alt="当前动作帧"><span id="error" hidden></span></div>
+<div class="controls"><button id="play" type="button">播放</button><button id="prev" type="button" aria-label="上一帧">◀</button><button id="next" type="button" aria-label="下一帧">▶</button><input id="timeline" type="range" step="1" min="1" value="1" aria-label="定位到指定帧"><output id="counter"></output><select id="speed" aria-label="播放速度"><option value=".25">¼ 倍速</option><option value=".5">½ 倍速</option><option value="1" selected>原速</option></select></div>
+<div class="foot"><p id="motion-note"></p><a id="compare" target="_blank" rel="noopener">参考与模型对照</a><a id="refphoto" target="_blank" rel="noopener">生成姿态参考</a><a id="original" href="#">打开当前 PNG</a></div>
+</main><script>
+const clips=[{"name": "蒜苗走路", "note": "四拍慢走，观察头颈、肩胛与落爪", "fps": 60, "dir": "01_蒜苗走路", "count": 96, "prefix": "2026-11-28_雾里见字_蒜苗走路_", "digits": 4, "suffix": "_v11.png"}, {"name": "蒜苗奔跑", "note": "收腿、蹬离、腾空和落地", "fps": 60, "dir": "02_蒜苗奔跑", "count": 44, "prefix": "2026-11-28_雾里见字_蒜苗奔跑_", "digits": 4, "suffix": "_v11.png"}, {"name": "人物举机拍照", "note": "垂手提机，胸前接镜，贴眼、按快门、放下", "fps": 30, "dir": "03_人物举机拍照", "count": 108, "prefix": "2026-11-28_雾里见字_人物举机拍照_", "digits": 4, "suffix": "_v11.png"}, {"name": "人物起身", "note": "盘坐拾机、解腿、半跪、推地站起", "fps": 30, "dir": "04_人物起身", "count": 106, "prefix": "2026-11-28_雾里见字_人物起身_", "digits": 4, "suffix": "_v11.png"}, {"name": "人物走路", "note": "侧面和前斜面同步，观察支撑脚、膝盖和摆臂", "fps": 30, "dir": "05_人物走路", "count": 53, "prefix": "2026-11-28_雾里见字_人物走路_", "digits": 4, "suffix": "_v11.png"}, {"name": "单手提机", "note": "三机位同步，观察负重的右肘、腕背和握柄", "fps": 30, "dir": "06_单手提机", "count": 53, "prefix": "2026-11-28_雾里见字_单手提机_", "digits": 4, "suffix": "_v11.png"}];
+const referenceNames=['暹罗猫走跑生成参考','暹罗猫走跑生成参考','单手提机生成参考','拾机与半跪起立生成参考','单手提机生成参考','单手提机生成参考'];
+const compareNames=['暹罗猫走跑参考与模型对照','暹罗猫走跑参考与模型对照','单手提机参考与模型对照','四张标注动作对照','单手提机参考与模型对照','单手提机参考与模型对照'];
+function showReference(){document.getElementById('compare').href='2026-11-28_雾里见字_'+compareNames[active]+'_v11.jpg';document.getElementById('refphoto').href='动作参考/2026-11-28_雾里见字_'+referenceNames[active]+'_v11.png';}
+const el=id=>document.getElementById(id);const actions=el('actions'),picture=el('picture'),timeline=el('timeline'),play=el('play');
+let active=0,frame=1,timer=0,playing=false,pending=0;const cache=new Map();
+function frameURL(i){const c=clips[active];return c.dir+'/'+c.prefix+String(i).padStart(c.digits,'0')+c.suffix;}
+function obtain(index){const key=frameURL(index);if(!cache.has(key)){const image=new Image();image.src=key;cache.set(key,image);if(cache.size>32)cache.delete(cache.keys().next().value);}return cache.get(key);}
+function paint(i){
+ const c=clips[active];frame=Math.max(1,Math.min(c.count,i));const id=++pending,src=frameURL(frame),im=obtain(frame);
+ picture.alt=c.name+' 第 '+frame+' 帧';timeline.value=frame;el('counter').textContent=String(frame).padStart(3,'0')+' / '+c.count;el('original').href=src;
+ const show=()=>{if(id===pending){picture.src=src;el('error').hidden=true;}};
+ if(im.complete&&im.naturalWidth)show();else im.decode().then(show).catch(()=>{if(id===pending){stop();el('error').hidden=false;el('error').textContent='此帧未能载入，请检查动作目录中的 PNG。';}});
+ for(let ahead=1;ahead<=5;ahead++)obtain((frame+ahead-1)%c.count+1);
+}
+function stop(){playing=false;clearInterval(timer);play.textContent='播放';}
+function start(){stop();playing=true;play.textContent='暂停';timer=setInterval(()=>paint(frame%clips[active].count+1),1000/(clips[active].fps*Number(el('speed').value)));}
+function selectClip(index){stop();cache.clear();active=index;showReference();const c=clips[active];timeline.max=c.count;Array.from(actions.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));el('motion-note').textContent=c.note+'　·　'+c.fps+' 帧/秒';paint(1);}
+clips.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.textContent=c.name;b.onclick=()=>selectClip(i);actions.append(b);});
+function step(dir){stop();paint((frame-1+dir+clips[active].count)%clips[active].count+1);}
+el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);play.onclick=()=>playing?stop():start();timeline.oninput=()=>{stop();paint(Number(timeline.value));};el('speed').onchange=()=>{if(playing)start();};
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select,button,a'))return;if(e.code==='Space'){e.preventDefault();play.click();}else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1);}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});selectClip(0);
+
+</script></body></html>

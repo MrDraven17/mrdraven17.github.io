@@ -1,0 +1,147 @@
+/* v13: the sound switch, a living viewfinder, the shutter and the print. */
+
+/* Sound switch: same round button as the camera, one step below it. */
+#home .field-sound {position:absolute;z-index:4;right:var(--pad);top:calc(50% + 34px)}
+.sound-toggle {
+  display:grid;place-items:center;width:47px;height:47px;padding:0;border-radius:50%;cursor:pointer;
+  border:1px solid #fff4d666;background:#27372edb;color:#fffbeb;box-shadow:0 2px 12px #17221b1c;
+  transition:background .2s,color .2s;
+}
+.sound-toggle:hover {background:#192c23}
+.sound-toggle .mute {display:none}
+.sound-toggle[data-state="off"] {color:#fffbebb3}
+.sound-toggle[data-state="off"] .wave {display:none}
+.sound-toggle[data-state="off"] .mute {display:block}
+.sound-toggle:is([data-state="waiting"],[data-state="idle"]) .wave {opacity:.38}
+.sound-toggle[data-state="on"] .wave {animation:fog-sound-wave 2.6s ease-in-out infinite}
+.sound-toggle[data-state="on"] .wave + .wave {animation-delay:.35s}
+@keyframes fog-sound-wave {0%,100% {opacity:.42} 50% {opacity:1}}
+#home:not(.fog-animated) .field-sound,#home.finder-open .field-sound {display:none!important}
+.fog-animated .field-sound {-webkit-user-select:none;user-select:none}
+@media(pointer:coarse),(max-width:760px) {
+  #home .field-sound {top:calc(54% + 34px)}
+}
+
+/* Raising and lowering the camera: the eye closes on the eyepiece, then the frame arrives. */
+@property --iris {syntax:'<percentage>';inherits:false;initial-value:130%}
+.finder-blink {
+  position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 46%,#0a131000 var(--iris),#0a1310d4 calc(var(--iris) + 36%));
+}
+.finder-raising .finder-blink {animation:fog-finder-raise .72s cubic-bezier(.4,0,.3,1) both}
+.finder-lowering .finder-blink {animation:fog-finder-lower .56s cubic-bezier(.4,0,.3,1) both}
+@keyframes fog-finder-raise {
+  0% {opacity:0;--iris:130%} 10% {opacity:1;--iris:118%}
+  50%,64% {opacity:1;--iris:-36%} 100% {opacity:1;--iris:130%}
+}
+@keyframes fog-finder-lower {
+  0% {opacity:0;--iris:130%} 10% {opacity:1;--iris:118%}
+  44%,54% {opacity:1;--iris:-36%} 100% {opacity:1;--iris:130%}
+}
+.viewfinder::before {
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse 76% 78% at 50% 46%,#0000 60%,#0b141052 100%);
+  animation:fog-finder-in .5s .32s both;
+}
+.viewfinder .finder-frame {animation:fog-finder-in .46s .36s cubic-bezier(.2,.7,.2,1) both}
+@keyframes fog-finder-in {from {opacity:0;transform:scale(1.035)} to {opacity:1;transform:none}}
+#home .finder-tools {animation:fog-tools-in .42s .3s cubic-bezier(.2,.7,.2,1) both}
+@keyframes fog-tools-in {from {opacity:0;transform:translate(-50%,14px)} to {opacity:1;transform:translate(-50%,0)}}
+
+/* Focus mark: open brackets while the lens hunts, closing and warming to green on lock. */
+.finder-frame i {
+  --mark:#f9f9e7b3;border:0;width:40px;height:40px;box-shadow:none;
+  background:
+    linear-gradient(var(--mark),var(--mark)) 0 0/10px 1px,linear-gradient(var(--mark),var(--mark)) 0 0/1px 10px,
+    linear-gradient(var(--mark),var(--mark)) 100% 0/10px 1px,linear-gradient(var(--mark),var(--mark)) 100% 0/1px 10px,
+    linear-gradient(var(--mark),var(--mark)) 0 100%/10px 1px,linear-gradient(var(--mark),var(--mark)) 0 100%/1px 10px,
+    linear-gradient(var(--mark),var(--mark)) 100% 100%/10px 1px,linear-gradient(var(--mark),var(--mark)) 100% 100%/1px 10px;
+  background-repeat:no-repeat;filter:drop-shadow(0 0 1.5px #26332bb0);
+  transition:width .22s cubic-bezier(.3,1.6,.5,1),height .22s cubic-bezier(.3,1.6,.5,1);
+}
+.finder-frame[data-focus="seek"] i {animation:fog-focus-seek .9s ease-in-out infinite}
+.finder-frame[data-focus="lock"] i {--mark:#d6ecae;width:26px;height:26px}
+@keyframes fog-focus-seek {0%,100% {opacity:.62} 50% {opacity:1}}
+
+/* Horizon: two short strokes either side of the focus mark. */
+.finder-level {
+  position:absolute;left:50%;top:50%;width:min(236px,48%);height:1px;
+  transform:translate(-50%,-50%) rotate(var(--roll,0deg));
+  background:linear-gradient(90deg,#fff7df8f 0 30%,#0000 30% 70%,#fff7df8f 70% 100%);
+  filter:drop-shadow(0 0 1px #26332b99);
+}
+.is-level .finder-level {background:linear-gradient(90deg,#d6ecaecc 0 30%,#0000 30% 70%,#d6ecaecc 70% 100%)}
+
+/* Focal scale, engraved like a lens barrel. It appears only while the ring turns. */
+.finder-scale {
+  position:absolute;left:50%;top:13px;width:min(300px,64%);height:25px;transform:translateX(-50%);
+  border-bottom:1px solid #fff7df75;opacity:0;transition:opacity .5s .7s;
+  font:500 10px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff7dfd9;text-shadow:0 1px 3px #13261ecc;
+}
+.is-zooming .finder-scale {opacity:1;transition:opacity .1s}
+.finder-scale span {position:absolute;bottom:8px;transform:translateX(-50%)}
+.finder-scale span::after {content:"";position:absolute;left:50%;bottom:-8px;width:1px;height:5px;background:#fff7dfb0}
+.finder-scale span:nth-child(1) {left:0}
+.finder-scale span:nth-child(2) {left:21.8%}
+.finder-scale span:nth-child(3) {left:42.5%}
+.finder-scale span:nth-child(4) {left:62%}
+.finder-scale span:nth-child(5) {left:82.6%}
+.finder-scale span:nth-child(6) {left:100%}
+.finder-scale b {
+  position:absolute;top:100%;left:calc(var(--zoom,.425)*100%);width:0;height:0;transform:translateX(-50%);
+  border:4px solid transparent;border-top:0;border-bottom:6px solid #ffdc89;
+}
+
+/* Exposure line along the bottom of the frame. */
+.finder-data {
+  position:absolute;left:14px;right:14px;bottom:10px;display:flex;align-items:baseline;gap:15px;
+  font:500 12px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.03em;
+  color:#fff7dfe6;text-shadow:0 1px 3px #13261ee0;white-space:nowrap;
+}
+.finder-data .fd-distance {margin-left:auto;min-width:3.2em;text-align:right}
+.finder-data .fd-focal b {font-size:17px;font-weight:600}
+.finder-data .fd-lock {width:7px;height:7px;align-self:center;border-radius:50%;border:1px solid #fff7dfb0}
+[data-focus="lock"] .fd-lock {border-color:#d6ecae;background:#d6ecae;box-shadow:0 0 6px #d6ecaeaa}
+@media(max-width:520px) {
+  .finder-data {left:9px;right:9px;bottom:8px;gap:8px;font-size:11px}
+  .finder-data .fd-focal b {font-size:15px}
+  .finder-scale {top:10px}
+}
+
+/* Shutter: the mirror blacks out the finder, the curtain runs, the body recoils. */
+.finder-shutter {position:absolute;inset:0;z-index:6;pointer-events:none;background:#050807;opacity:0}
+.is-exposing .finder-shutter {animation:fog-mirror .33s linear both}
+@keyframes fog-mirror {
+  0% {opacity:0;clip-path:inset(0)} 9% {opacity:1;clip-path:inset(0)}
+  58% {opacity:1;clip-path:inset(0)} 100% {opacity:1;clip-path:inset(100% 0 0 0)}
+}
+.is-exposing .viewfinder {animation:fog-slap .33s linear both}
+@keyframes fog-slap {
+  0%,56% {transform:none} 66% {transform:translate(0,3px)} 78% {transform:translate(-1px,-2px)}
+  90% {transform:translate(1px,1px)} 100% {transform:none}
+}
+
+/* The print slides onto the table and develops out of the paper. */
+.photo-proof {position:relative}
+.photo-dialog[open] .photo-proof {animation:fog-print-in .7s cubic-bezier(.16,.84,.3,1) both}
+@keyframes fog-print-in {
+  from {opacity:0;transform:translateY(58px) rotate(-1.6deg)} 55% {opacity:1}
+  to {opacity:1;transform:none}
+}
+.photo-dialog[open] .photo-proof img {animation:fog-develop 1.7s .22s cubic-bezier(.3,.1,.3,1) both}
+@keyframes fog-develop {
+  0% {opacity:0;filter:brightness(1.7) contrast(.3) sepia(.7) blur(2.5px)}
+  35% {opacity:.78;filter:brightness(1.34) contrast(.6) sepia(.5) blur(1px)}
+  100% {opacity:1;filter:none}
+}
+.photo-dialog[open]::backdrop {animation:fog-backdrop .45s both}
+@keyframes fog-backdrop {from {opacity:0} to {opacity:1}}
+/* Saved: a small vermilion seal pressed on the corner of the print. */
+.photo-proof.is-saved::after {
+  content:attr(data-stamp);position:absolute;right:22px;bottom:74px;padding:6px 7px 5px 9px;
+  border:2px solid #a8452e;border-radius:4px;color:#a8452e;background:#f1ecdc38;
+  font:600 17px/1 "STKaiti","KaiTi","Songti SC","SimSun",serif;letter-spacing:.14em;
+  transform:rotate(-7deg);pointer-events:none;animation:fog-stamp .36s cubic-bezier(.2,1.5,.4,1) both;
+}
+@keyframes fog-stamp {from {opacity:0;transform:rotate(-13deg) scale(1.7)} to {opacity:.9;transform:rotate(-7deg) scale(1)}}
+.photo-proof.is-saved [role="status"] {color:#2f5a3c}

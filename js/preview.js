@@ -28,9 +28,11 @@
       stop();
       if (!options.eligible()) return;
       target = item;
+      const immediate = options.focusOnEnter?.(item);
+      if (immediate) options.focus(item);
       dwellTimer = clock.setTimeout(function () {
         if (target !== item || !options.eligible()) { stop(); return; }
-        options.focus(item);
+        if (!immediate) options.focus(item);
         focusTimer = clock.setTimeout(function () {
           if (target !== item || !options.eligible()) { stop(); return; }
           options.play(item);

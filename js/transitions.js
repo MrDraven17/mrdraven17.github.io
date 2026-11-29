@@ -6,6 +6,38 @@
 (()=>{'use strict';
 const hero=document.querySelector('#home'),live=()=>window.PortfolioMotion.enabled&&!reduce.matches,reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const CELL=2;
+const about=document.getElementById('about');
+let passage=0;
+function stopPassage(){cancelAnimationFrame(passage);passage=0;}
+function enterAbout(){
+  stopPassage();
+  document.dispatchEvent(new Event('portfolio:enter-about'));
+  const from=window.scrollY;
+  const end=from+about.getBoundingClientRect().top;
+  const duration=live()?Math.min(1280,Math.max(650,Math.abs(end-from)*1.35)):0;
+  const start=performance.now();
+  function step(now){
+    const t=duration?Math.min(1,(now-start)/duration):1;
+    const u=t*t*(3-2*t);
+    window.scrollTo({top:from+(end-from)*u,behavior:'instant'});
+    if(t<1){passage=requestAnimationFrame(step);return;}
+    passage=0;
+    if(location.hash!=='#about')history.pushState(null,'','#about');
+    const heading=document.getElementById('about-title');
+    heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});
+  }
+  passage=requestAnimationFrame(step);
+}
+document.addEventListener('click',event=>{
+  const link=event.target.closest?.('a[href="#about"]');
+  if(!link||event.defaultPrevented||event.button>0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+  if(!hero.contains(link)&&!link.closest('.site-header'))return;
+  if(!hero.classList.contains('fog-animated')||about.getBoundingClientRect().top<=0)return;
+  event.preventDefault();enterAbout();
+});
+for(const event of ['wheel','touchstart','pointerdown','keydown','pagehide','popstate'])
+  window.addEventListener(event,stopPassage,{passive:true});
+
 // lower: colour the next section shows at its top edge, at the left and right of the page (its ::after tint varies across x).
 const EDGES=[
  {before:'#about',band:[230,150],lower:[[227,232,221],[224,229,218]],seed:3},
@@ -21,6 +53,7 @@ function surface(el){for(;el;el=el.parentElement){const c=rgb(getComputedStyle(e
 
 const edges=EDGES.map(c=>{const next=document.querySelector(c.before);if(!next)return null;
  const el=document.createElement('div');el.className='burn-edge';el.setAttribute('aria-hidden','true');
+ if (next.id==='about') el.classList.add('intro-burn');
  const cv=document.createElement('canvas');el.append(cv);next.before(el);
  const lower=c.lower||[surface(next),surface(next)];
  return{...c,el,cv,ctx:cv.getContext('2d'),lower,p:0,shown:false,sparks:[]}}).filter(Boolean);
@@ -36,7 +69,7 @@ function build(e){const W=innerWidth,small=W<700,band=e.band[small?1:0],gw=Math.
  for(let x=0;x<gw;x++){let s=0;for(const[l,a,ph]of waves)s+=a*Math.sin(x*CELL/l*6.283+ph);s=.5+s*.5;
   for(let y=0;y<gh;y++){const yf=1-(y+.5)/gh,fx=x/B,fy=y/B,ix=fx|0,iy=fy|0,u=fx-ix,v=fy-iy,
     b=(blot[iy*bw+ix]*(1-u)+blot[iy*bw+ix+1]*u)*(1-v)+(blot[(iy+1)*bw+ix]*(1-u)+blot[(iy+1)*bw+ix+1]*u)*v;
-   t[y*gw+x]=yf*.74+Math.min(1,yf*5)*(s*.24+b*.15+r()*.07)}}
+   t[y*gw+x]=yf*.74+Math.min(1,yf*5)*(s*.24+b*.15+r()*(e.before==='#about'?.034:.07))}}
  e.t=t;e.n=Uint8Array.from({length:gw*gh},()=>r()*256);e.img=e.ctx.createImageData(gw,gh);e.front=new Int16Array(gw);
  e.col=Array.from({length:gw},(_,x)=>{const k=x/(gw-1);return e.lower[0].map((v,i)=>Math.round(v+(e.lower[1][i]-v)*k))});
  e.sparks.length=0;e.drawn=-1}
@@ -47,13 +80,14 @@ function target(e,top){if(!live())return .62;return Math.max(0,Math.min(1,(inner
 
 const EMBER=.011,CHAR=.026,GLOW=.035,SCORCH=.06;
 function draw(e,now,dP){const{gw,gh,t,n,img}=e,d=img.data,P=.02+e.p*.9,on=live(),time=now/1000,front=e.front;front.fill(gh);
+ const intro=e.before==='#about',white=intro?.038:EMBER,rim=intro?.052:CHAR;
  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const i=y*gw+x,o=i*4,k=P-t[i];
   if(k>0){if(front[x]===gh)front[x]=y;const c=e.col[x];
-   if(k<EMBER){// white-hot line: brightest at the very edge, mixed back into the section colour behind; flickers softly
-    const f=on?.8+.2*Math.sin(time*5.3+x*.37+Math.sin(time*1.5+x*.09)*3):.88,h=(1-k/EMBER)*f*.95;
+   if(k<white){// white-hot line: brightest at the very edge, mixed back into the section colour behind; flickers softly
+    const f=on?.8+.2*Math.sin(time*5.3+x*.37+Math.sin(time*1.5+x*.09)*3):.88,h=intro?Math.min(1,(1-k/white)*.66+.47*f):(1-k/white)*f*.95;
     d[o]=Math.round(c[0]+(250-c[0])*h);d[o+1]=Math.round(c[1]+(252-c[1])*h);d[o+2]=Math.round(c[2]+(248-c[2])*h);d[o+3]=255}
-   else if(k<CHAR){// a thin dark rim: the section colour deepened, no warm tint
-    const m=(k-EMBER)/(CHAR-EMBER),s=.42+.58*m;d[o]=Math.round(c[0]*s);d[o+1]=Math.round(c[1]*s);d[o+2]=Math.round(c[2]*s);d[o+3]=255}
+   else if(k<rim){// a thin dark rim: the section colour deepened, no warm tint
+    const m=(k-white)/(rim-white),s=.42+.58*m;d[o]=Math.round(c[0]*s);d[o+1]=Math.round(c[1]*s);d[o+2]=Math.round(c[2]*s);d[o+3]=255}
    else{d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255}}
   else if(k>-.009){// thin grey scorch right ahead of the line, so the white edge reads on light paper too
    d[o]=58;d[o+1]=66;d[o+2]=60;d[o+3]=Math.round(110*(1+k/.009))}
@@ -72,7 +106,9 @@ let frame=0,last=performance.now();
 function tick(now){frame=0;const dt=Math.min(.05,(now-last)/1000);last=now;let busy=false;
  const H=hero.clientHeight;hero.style.setProperty('--cover',(live()?Math.max(0,Math.min(1,scrollY/H)):0).toFixed(3));
  for(const e of edges){const top=e.el.getBoundingClientRect().top,band=e.gh*CELL;
-  e.shown=top>-40&&top-band<innerHeight;if(!e.shown)continue;
+  const idleIntro=e.before==='#about' && (!live() || top>=innerHeight);
+  if (e.before==='#about') e.el.classList.toggle('at-rest',idleIntro);
+  e.shown=!idleIntro&&top>-40&&top-band<innerHeight;if(!e.shown)continue;
   const g=target(e,top),prev=e.p;e.p+=(g-e.p)*(live()?1-Math.pow(.004,dt):1);
   if(live()){draw(e,now,e.p-prev);busy=true}else if(e.drawn!==e.p){draw(e,now,0);e.drawn=e.p}}
  if(busy)schedule()}

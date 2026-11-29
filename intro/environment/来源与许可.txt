@@ -1,0 +1,24 @@
+Kenney Nature Kit 2.1
+作者 Kenney。创作日期 2020-04-29。原包内许可证为 Creative Commons Zero。原文保存于 Kenney-Nature-Kit-License.txt。
+作者套件页面 https://kenney.nl/assets/nature-kit
+许可 https://creativecommons.org/publicdomain/zero/1.0/
+下载副本 https://github.com/WaviestSun/atelier-packs/releases/download/packs-2/kenney_nature-kit.zip
+归档 SHA-256 fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d
+
+本目录中 tree_、rock_、grass_、plant_、flower_ 开头的十四个 GLB 为归档 Models/GLTF format 中的原始文件，按原名离线加载。场景程序统一比例、调色。树木读取原模型的树干根部、每团树冠的中心与三维范围，生长主枝、细叉、阔叶团和针叶侧枝。石、苔、花簇使用相应原文件的几何体。每块景观石按实例的旋转、缩放，以原始顶点的水平凸包与实际高度建立碰撞体。
+
+雪峰、岩壁、山脚树林、云塔、云带与草地由本项目的程序生成。山体网格使用固定种子的山峰、支脊和侵蚀函数。云塔在本机独立线程中生成三维密度场，以太阳方向累积光学厚度后再沿视线积分。入场后各高度的云层独立平移、起伏，边缘的细涡随时间变化。
+
+Patch Oil Paint 的油画笔触
+原项目作者 Blendi，MIT 许可证版权行记为 © 2026 Patch。作品页 https://patch.gg/blendi/oil-paint ，项目源代码 https://git.patch.gg/blendi/oil-paint 。采用的提交为 804c65fa3a6c6fcdc732ed1bde450fd140cfb4e9。
+本目录 patch-brush.mjs 是上游 src/oilpaint/brush.js 的原始内容，完整许可见 Patch-Oil-Paint-MIT.txt。离线的 loaded-brush-field.webp 由原程序八格笔刷制成，用 6200 次叠刷和三档笔宽保留刷毛、叠色及笔脊。oil.js 将其投影在各物体的局部坐标或三维世界坐标上，包括草叶、树皮、岩石、土路、工业厂房、山体和云面。移动镜头时，纹理跟随各自实体。云层笔触随云形一起移动。
+
+本网站的取色依据
+下列色值来自 assets/hero-cards 内的现有作品图片，取中央区域的代表色后人工分配到光照、植被、建筑及远山。物体落到不同光照下时，显示色会随光照、雾和油彩变化。
+• pages-1-008.webp，电车街景。林荫绿 #556d5b、草木绿 #7fa778、嫩芽色 #b7c473、天光灰绿 #d7e7da。
+• pages-2-012.webp，秋叶。树下暗褐 #38332d、枯叶赭黄 #9d7831、地被灰褐 #7f7767。
+• pages-7-008.webp，砖厂。深色砖缝 #4a4036、砖面 #906957、向光砖面 #ba8b75。
+• pages-7-024.webp，仓库。阴影 #232420、旧木 #7e6d5d、暖灰褐 #ad9780。
+• pages-7-017.webp，玻璃砖墙。橄榄灰 #504f3f、灰绿 #8e947a、暖白 #f4efdb。
+• pages-1-018.webp，蓝外套人物摄影。深蓝灰 #304149、灰蓝 #53798b、青灰 #72a2a7。
+• pages-3-012.webp，冬日公园。冷绿 #293025、灰玉色 #6b807b、草灰 #9ea58f。
