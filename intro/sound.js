@@ -389,11 +389,9 @@ export async function renderProof(kind,seconds=4,detail){
  * the opening is not being watched.
  */
 export function createSound(hero,{canAct,lab=false}={}){
-  const KEY='fog.sound',button=hero.querySelector('.sound-toggle');
-  let memory;                                  // file:// may refuse storage: remember within the page
-  const recall=()=>{try{return localStorage.getItem(KEY)??memory;}catch{return memory;}};
-  const store=v=>{memory=v;try{localStorage.setItem(KEY,v);}catch{/* kept in memory */}};
-  let muted=recall()==='off',wanted=false,engine=null,ctx=null,timer=0,sleep=0,revealed=false,last={lift:0,finder:0,speed:0};
+  const button=hero.querySelector('.sound-toggle');
+  // A new visit begins with sound on; the speaker switch mutes the current visit.
+  let muted=false,wanted=false,engine=null,ctx=null,timer=0,sleep=0,revealed=false,last={lift:0,finder:0,speed:0};
   let revision=0;
   const Context=window.AudioContext||window.webkitAudioContext;
   if(!Context){if(button)button.closest('.field-sound').hidden=true;}
@@ -402,8 +400,10 @@ export function createSound(hero,{canAct,lab=false}={}){
     if(!button)return;
     const on=running();
     button.setAttribute('aria-pressed',String(on));
-    button.setAttribute('aria-label',on?'关闭声音':'打开声音');
-    button.title=on?'关闭声音 (M)':'打开声音 (M)';
+    const english=window.PortfolioLanguage?.current==='en';
+    const label=on?(english?'Mute opening music':'关闭声音'):(english?'Enable opening music':'打开声音');
+    button.setAttribute('aria-label',label);
+    button.title=label+' (M)';
     button.dataset.state=on?'on':muted?'off':wanted||!engine?'waiting':'idle';
   }
   function pump(){if(running())engine.schedule(ctx.currentTime+.7);}
@@ -436,26 +436,31 @@ export function createSound(hero,{canAct,lab=false}={}){
   function unlock(){
     if(!Context||muted||!wanted)return;
     if(!engine){
-      try{ctx=new Context({latencyHint:'interactive'});engine=createEngine(ctx);}
+      try{
+        ctx=window.FogOpening?.takeAudioContext?.()??new Context({latencyHint:'interactive'});
+        engine=createEngine(ctx);
+      }
       catch{ctx?.close().catch(()=>{});engine=null;ctx=null;return;}
       if(lab)window.fogSound.attach?.();
     }
     apply();
   }
   function gesture(e){
+    if(!e.isTrusted)return;
     if(e.type==='keydown'&&(e.key==='Escape'||e.key==='Tab'||e.altKey||e.ctrlKey||e.metaKey))return;
     if(e.code==='KeyM'||e.target?.closest?.('.sound-toggle'))return;
     if(!running())unlock();
   }
-  for(const type of ['pointerdown','click','keydown','touchend'])window.addEventListener(type,gesture,{capture:true,passive:true});
+  for(const type of ['pointerdown','pointerup','click','keydown','touchend'])window.addEventListener(type,gesture,{capture:true,passive:true});
   function toggle(){
     if(!Context)return;
-    if(running()){muted=true;store('off');apply();return;}
-    muted=false;store('on');
+    if(running()){muted=true;apply();return;}
+    muted=false;
     unlock();
     paint();
   }
   button?.addEventListener('click',toggle);
+  document.addEventListener('portfolio:language',paint);
   window.addEventListener('keydown',e=>{
     if(e.code!=='KeyM'||e.repeat||e.altKey||e.ctrlKey||e.metaKey||!canAct?.())return;
     if(e.target.closest?.('input,select,textarea,[contenteditable="true"]'))return;

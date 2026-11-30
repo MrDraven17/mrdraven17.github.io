@@ -19,7 +19,9 @@ pairs.push(...[["我关注工业与文化遗产中的记忆如何被保留，并
 pairs.push(['个人知识库展示','Personal Knowledge Base'],['我用 Obsidian 保存作品和研究资料，用自己制作的 Atlas 推进项目。','I use Obsidian to archive my work and research, and my own Atlas to move projects forward.'],['Obsidian + 我自己做的 Atlas','Obsidian + the Atlas I built'],['返回关于我','Back to About'],['汪鼎翊的个人知识库展示','Wang Dingyi’s personal knowledge base'],['此浏览器暂不支持播放此视频。','This browser does not support video playback.'],['5:17 · 中文配音与字幕','5:17 · Mandarin narration and Chinese captions']);
 const initialTitle=document.title;const dict=new Map();for(const [zh,en]of pairs){dict.set(zh,{zh,en});dict.set(en,{zh,en})}
 dict.set('Landscape design · 阶段方案',{zh:'景观设计 · 阶段方案',en:'Landscape design · Preliminary design'});dict.set('7—024 / REFERENCE PHOTOGRAPH · 原始参考照片',{zh:'7—024 / 原始参考照片',en:'7—024 / Reference photograph'});dict.set('3—012 / REFERENCE PHOTOGRAPH · 原始参考照片',{zh:'3—012 / 原始参考照片',en:'3—012 / Reference photograph'});
-let lang='zh';try{lang=localStorage.getItem('draven-language')||'zh'}catch{}if(!['zh','en'].includes(lang))lang='zh';
+const defaultLanguage=location.hostname.toLowerCase()==='mrdraven17.github.io'?'en':'zh';
+let lang=defaultLanguage;
+try{const selected=localStorage.getItem('draven-language');if(selected==='zh'||selected==='en')lang=selected;}catch{}
 const attrSources=new WeakMap(),textSources=new WeakMap();let observer,scheduled=false;
 function lookup(raw){const s=raw.trim();if(dict.has(s))return dict.get(s);let m;
  if((m=s.match(/^(\d+) pages?$/)))return{zh:m[1]+' 页',en:s};

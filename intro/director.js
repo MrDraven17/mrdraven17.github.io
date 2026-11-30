@@ -9,7 +9,7 @@ import {createExhibits} from './exhibits.js';
 import {createInput} from './input.js';
 import {createWalk,createLens,roadX,END_Z} from './roam.js';
 import {createPhotography} from './photography.js';
-import {createSound} from './sound.js';
+import {createSound} from './sound.js?v=opening-audio-v23';
 
 const hero=document.querySelector('.fog-intro'),find=s=>hero.querySelector(s);
 const stage=find('.fog-canvas'),sr=find('.fog-announcement');

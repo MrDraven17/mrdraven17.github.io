@@ -30,8 +30,7 @@
     en: { script: 'Loading the scene', engine: 'Laying out the valley', load: 'Loading ', actor: 'the figure', cat: 'the cat', world: 'hills and clouds', join: ', ',
       frame: 'Painting the first frame', ready: 'Mist rising', aria: 'Loading the valley scene' },
   };
-  let lang = 'zh';
-  try { if (localStorage.getItem('draven-language') === 'en') lang = 'en'; } catch { /* storage may be closed */ }
+  let lang = window.PortfolioLanguage?.current === 'en' ? 'en' : 'zh';
   let finished = false, visible = false, ticker = 0;
   // The course ahead: [milliseconds from when it was charted, progress 0..1].
   let course = [[0, 0]], charted = 0, playing = [];
@@ -165,12 +164,48 @@
     home.classList.toggle('fog-animated', animated);
     home.classList.toggle('fog-loading', loading);
     stage.hidden = !animated;
-    if (loading) show(); else if (animated) finish(); else hide();
+    if (loading) show(); else if (animated) finish(); else { hide(); discardAudioContext(); }
     if (focused) switcher.querySelector('button').focus({ preventScroll: true });
     document.dispatchEvent(new Event('portfolio:opening'));
   }
   const wanted = () => !reduced.matches && window.PortfolioMotion?.enabled !== false;
-  const opening = window.FogOpening = { state: 'pending', present, mark };
+  const Context = window.AudioContext || window.webkitAudioContext;
+  const activationEvents = ['pointerup', 'touchend', 'click', 'keydown'];
+  let primedAudio = null;
+
+  function discardAudioContext() {
+    if (!primedAudio) return;
+    const context = primedAudio;
+    primedAudio = null;
+    context.close().catch(() => {});
+  }
+
+  // Capture a real interaction while the loading sheet is still up,
+  // so a browser that requires a gesture can start audio as the scene appears.
+  function primeAudio(event) {
+    if (!Context || !event.isTrusted || !visible || !wanted() || document.hidden || opening.state !== 'pending') return;
+    if (event.type === 'keydown' && (event.key === 'Escape' || event.key === 'Tab' || event.ctrlKey || event.altKey || event.metaKey)) return;
+    if (event.target.closest?.('a, button, input, select, textarea')) return;
+
+    try {
+      primedAudio ??= new Context({ latencyHint: 'interactive' });
+      if (primedAudio.state !== 'running') primedAudio.resume().catch(() => {});
+    } catch {
+      discardAudioContext();
+    }
+  }
+
+  function takeAudioContext() {
+    for (const type of activationEvents) window.removeEventListener(type, primeAudio, true);
+    const context = primedAudio;
+    primedAudio = null;
+    return context;
+  }
+
+  const opening = window.FogOpening = { state: 'pending', present, mark, takeAudioContext };
+  for (const type of activationEvents) {
+    window.addEventListener(type, primeAudio, { capture: true, passive: true });
+  }
 
   document.addEventListener('portfolio:language', event => {
     lang = event.detail?.lang === 'en' ? 'en' : 'zh'; words();
@@ -185,7 +220,7 @@
 
   const script = document.createElement('script');
   if (!localFile) script.type = 'module';
-  script.src = new URL(localFile ? 'offline-v22.js' : 'boot.js', launcher);
+  script.src = new URL(localFile ? 'offline-v23.js' : 'boot.js?v=opening-audio-v23', launcher);
   script.onerror = () => {
     opening.state = 'failed'; present(false);
     console.error('互动开场脚本未能载入。');

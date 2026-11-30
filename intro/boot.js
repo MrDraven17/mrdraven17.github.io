@@ -9,7 +9,7 @@ function sync() {
   if (!enabled || sceneState() === 'failed') presentOpening(false);
   else if (sceneState() !== 'ready') presentOpening('loading');
   if (enabled && !director) {
-    director = import('./director.js').catch(error => {
+    director = import('./director.js?v=opening-audio-v23').catch(error => {
       presentOpening(false);
       director = undefined;
       console.error('互动开场未能载入。', error);
