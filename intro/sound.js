@@ -385,7 +385,7 @@ export async function renderProof(kind,seconds=4,detail){
 }
 
 /**
- * The page's sound: waits for a gesture, remembers the switch, and falls silent whenever
+ * The page's sound starts with the opening, respects autoplay restrictions, and falls silent whenever
  * the opening is not being watched.
  */
 export function createSound(hero,{canAct,lab=false}={}){
@@ -394,32 +394,38 @@ export function createSound(hero,{canAct,lab=false}={}){
   const recall=()=>{try{return localStorage.getItem(KEY)??memory;}catch{return memory;}};
   const store=v=>{memory=v;try{localStorage.setItem(KEY,v);}catch{/* kept in memory */}};
   let muted=recall()==='off',wanted=false,engine=null,ctx=null,timer=0,sleep=0,revealed=false,last={lift:0,finder:0,speed:0};
+  let revision=0;
   const Context=window.AudioContext||window.webkitAudioContext;
   if(!Context){if(button)button.closest('.field-sound').hidden=true;}
   const running=()=>Boolean(engine)&&ctx.state==='running'&&!muted&&wanted;
   function paint(){
     if(!button)return;
-    const on=Boolean(engine)&&!muted;
+    const on=running();
     button.setAttribute('aria-pressed',String(on));
     button.setAttribute('aria-label',on?'关闭声音':'打开声音');
     button.title=on?'关闭声音 (M)':'打开声音 (M)';
-    button.dataset.state=on?(wanted&&ctx.state==='running'?'on':'idle'):muted?'off':'waiting';
+    button.dataset.state=on?'on':muted?'off':wanted||!engine?'waiting':'idle';
   }
   function pump(){if(running())engine.schedule(ctx.currentTime+.7);}
   function apply(){
+    const attempt=++revision;
     if(!engine){paint();return;}
     const play=wanted&&!muted,t=ctx.currentTime;
     clearTimeout(sleep);sleep=0;
     engine.master.gain.cancelScheduledValues(t);
     if(play){
-      ctx.resume().then(()=>{
-        if(!(wanted&&!muted))return;
+      const start=()=>{
+        if(attempt!==revision||!running())return;
         const now=ctx.currentTime;
         engine.master.gain.cancelScheduledValues(now);
         engine.master.gain.setTargetAtTime(.85,now,.22);
-        engine.scene(last);pump();paint();
-      }).catch(()=>{});
-      if(!timer)timer=setInterval(pump,140);
+        engine.scene(last);
+        if(!timer)timer=setInterval(pump,140);
+        pump();
+        paint();
+      };
+      if(ctx.state==='running')start();
+      else ctx.resume().then(start).catch(paint);
     }else{
       engine.master.gain.setTargetAtTime(0,t,.05);
       clearInterval(timer);timer=0;
@@ -427,26 +433,27 @@ export function createSound(hero,{canAct,lab=false}={}){
     }
     paint();
   }
-  /** Browsers allow sound only after a gesture. Build the instrument then. */
   function unlock(){
-    if(engine||!Context||muted||!wanted)return;
-    try{ctx=new Context({latencyHint:'interactive'});engine=createEngine(ctx);}
-    catch{engine=null;ctx=null;return;}
-    if(lab)window.fogSound.attach?.();
+    if(!Context||muted||!wanted)return;
+    if(!engine){
+      try{ctx=new Context({latencyHint:'interactive'});engine=createEngine(ctx);}
+      catch{ctx?.close().catch(()=>{});engine=null;ctx=null;return;}
+      if(lab)window.fogSound.attach?.();
+    }
     apply();
   }
   function gesture(e){
     if(e.type==='keydown'&&(e.key==='Escape'||e.key==='Tab'||e.altKey||e.ctrlKey||e.metaKey))return;
-    if(e.code==='KeyM'||e.target?.closest?.('.sound-toggle'))return;   // the switch decides for itself
-    if(engine){if(wanted&&!muted&&ctx.state!=='running')apply();return;}
-    unlock();
+    if(e.code==='KeyM'||e.target?.closest?.('.sound-toggle'))return;
+    if(!running())unlock();
   }
-  for(const type of ['pointerdown','keydown','touchend'])window.addEventListener(type,gesture,{capture:true,passive:true});
+  for(const type of ['pointerdown','click','keydown','touchend'])window.addEventListener(type,gesture,{capture:true,passive:true});
   function toggle(){
     if(!Context)return;
-    if(engine&&!muted){muted=true;store('off');apply();return;}
+    if(running()){muted=true;store('off');apply();return;}
     muted=false;store('on');
-    if(engine){apply();if(wanted)setTimeout(()=>cue('tick'),90);}else{unlock();paint();}
+    unlock();
+    paint();
   }
   button?.addEventListener('click',toggle);
   window.addEventListener('keydown',e=>{
@@ -477,7 +484,7 @@ export function createSound(hero,{canAct,lab=false}={}){
   return {
     cue,toggle,
     /** The director says whether the opening is on screen and moving. */
-    setActive(on){on=Boolean(on);if(on===wanted)return;wanted=on;apply();},
+    setActive(on){on=Boolean(on);if(on===wanted)return;wanted=on;if(wanted&&!muted)unlock();else apply();},
     /** Per frame: how far the fog has lifted, the eye at the finder, the walking speed. */
     scene(state){
       last=state;

@@ -185,7 +185,7 @@
 
   const script = document.createElement('script');
   if (!localFile) script.type = 'module';
-  script.src = new URL(localFile ? 'offline-v20.js' : 'boot.js', launcher);
+  script.src = new URL(localFile ? 'offline-v22.js' : 'boot.js', launcher);
   script.onerror = () => {
     opening.state = 'failed'; present(false);
     console.error('互动开场脚本未能载入。');

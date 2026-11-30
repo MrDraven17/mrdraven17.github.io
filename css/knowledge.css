@@ -1,0 +1,179 @@
+/* The knowledge page follows the typography, muted green and asymmetric frame of About. */
+.about-main .knowledge-entry {
+  margin-top: clamp(22px, 3vw, 36px);
+  max-width: 34em;
+}
+
+.knowledge-entry .knowledge-link {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  max-width: 100%;
+  min-height: 58px;
+  padding: 0.65rem clamp(16px, 2vw, 24px);
+  border: 1px solid #f8fbf5;
+  border-radius: 999px;
+  line-height: 1.2;
+  text-align: left;
+  touch-action: manipulation;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.knowledge-link-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.knowledge-link-sub {
+  color: #62725f;
+  font-size: 0.8125rem;
+}
+
+.knowledge-entry .knowledge-link:active {
+  transform: translateY(1px);
+  border-color: #a0b09e;
+  box-shadow: inset 1px 2px 6px #304b3840;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .knowledge-entry .knowledge-link {
+    transition: none;
+  }
+
+  .knowledge-entry .knowledge-link:is(:hover, :active) {
+    transform: none;
+  }
+}
+
+.knowledge-entry p {
+  margin-top: 0.55rem;
+  color: #4a5c50;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.knowledge-page {
+  --knowledge-ink: #24382c;
+  --knowledge-rule: #677d6a55;
+  --knowledge-title-font: "STZhongsong", "华文中宋", "PingFang SC", "Microsoft YaHei", serif;
+  background: linear-gradient(145deg, #f4f5ef, #e8ede4);
+  color: var(--knowledge-ink);
+  min-height: 100vh;
+}
+
+.knowledge-header,
+.knowledge-content {
+  width: min(1080px, calc(100% - var(--gutter) * 2));
+  margin-inline: auto;
+}
+
+.knowledge-header {
+  min-height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--knowledge-rule);
+}
+
+.knowledge-signature {
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.knowledge-signature span {
+  color: #54665a;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.knowledge-actions .lang-toggle {
+  border: 0;
+  padding: 0.5rem 0.25rem;
+  background: none;
+  font-size: 0.875rem;
+}
+
+.knowledge-content {
+  padding-block: clamp(30px, 5vw, 66px) 42px;
+}
+
+.knowledge-intro h1 {
+  font-size: clamp(2rem, 5.4vw, 4.25rem);
+  font-weight: 650;
+  letter-spacing: -0.043em;
+  line-height: 1.12;
+}
+
+.knowledge-page:lang(zh) .knowledge-intro h1 {
+  font-family: var(--knowledge-title-font);
+}
+
+.knowledge-intro p {
+  margin-top: 0.7rem;
+  color: #4d6052;
+  font-size: clamp(1rem, 1.45vw, 1.25rem);
+  line-height: 1.5;
+}
+
+.knowledge-film {
+  margin-top: clamp(20px, 3vw, 36px);
+}
+
+.knowledge-film video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--knowledge-rule);
+  border-radius: 5px 24px 5px 5px;
+  background: #15251e;
+  box-shadow: 0 16px 44px #1b2b2019;
+}
+
+.knowledge-film figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 20px;
+  margin-top: 0.8rem;
+  color: #4d6052;
+  font-size: 0.875rem;
+}
+
+.knowledge-back {
+  padding: 0 0 0.25rem;
+}
+
+
+.knowledge-media {
+  position: relative;
+}
+
+.knowledge-play {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1.15rem;
+  border: 1px solid #e7eee09c;
+  border-radius: 999px;
+  background: #14261ee8;
+  box-shadow: 0 4px 18px #0a1a1470;
+  color: #f4f6ee;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.knowledge-play:hover {
+  background: #263d31;
+}
+
+.knowledge-play svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+}

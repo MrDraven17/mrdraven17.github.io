@@ -1,5 +1,5 @@
 /* v6 interaction corrections and bilingual presentation. */
-.filters button[aria-pressed="false"]{background:#e6ebe1;color:#52624e;outline:none;box-shadow:4px 4px 8px #b9c2b66b,-4px -4px 9px #ffffffb0;border-color:#f8fbf5}
+.filters button[aria-pressed="false"],.knowledge-entry .knowledge-link{background:#e6ebe1;color:#52624e;outline:none;box-shadow:4px 4px 8px #b9c2b66b,-4px -4px 9px #ffffffb0;border-color:#f8fbf5}
 .filters button[aria-pressed="true"],.filters button[aria-pressed="true"]:hover{background:#344b3d;color:#f4f6e8;outline:1px solid #344b3d;outline-offset:3px;border-color:#344b3d;box-shadow:inset 2px 2px 5px #10271d80}
 .filters button:focus-visible{outline:2px solid #738d80;outline-offset:5px}.filters button::after{display:none}
 #project-dialog,#project-dialog *{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}#project-dialog img{-webkit-user-drag:none}#project-dialog button{touch-action:manipulation}#project-dialog #dialog-close{background:#ffffff17;box-shadow:none;border:1px solid #ffffff40;color:#f3f4ef}#project-dialog #dialog-close:focus{outline:none}#project-dialog #dialog-close:focus-visible{outline:2px solid #d2d6d4!important;outline-offset:3px}
@@ -21,10 +21,10 @@ body:has(>main>figure) main img{-webkit-user-select:none;user-select:none;-webki
 /* Revision 02: distinct hover affordance, safe text column and stronger parallax. */
 .filters button{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;cursor:pointer}
 @media(hover:hover) and (pointer:fine){
- .filters button[aria-pressed="false"]:hover{background:#e6ebe1;color:#52624e;border-color:#758a78;box-shadow:0 0 0 2px #82978126,0 7px 15px #304b3825,inset 0 1px 0 #fff;transform:translateY(-3px)}
+ .filters button[aria-pressed="false"]:hover,.knowledge-entry .knowledge-link:hover{background:#e6ebe1;color:#52624e;border-color:#758a78;box-shadow:0 0 0 2px #82978126,0 7px 15px #304b3825,inset 0 1px 0 #fff;transform:translateY(-3px)}
  .filters button[aria-pressed="false"]:active{transform:translateY(0);box-shadow:inset 1px 2px 5px #304b3828}
 }
-.filters button[aria-pressed="false"]:focus-visible{background:#e6ebe1;color:#52624e;border-color:#758a78}
+.filters button[aria-pressed="false"]:focus-visible,.knowledge-entry .knowledge-link:focus-visible{background:#e6ebe1;color:#52624e;border-color:#758a78}
 .exhibit-silence{--copy-inset:clamp(24px,2.5vw,38px);padding-top:120px;padding-bottom:160px}
 .exhibit-silence .exhibit-copy{min-width:0;padding-left:var(--copy-inset);padding-right:calc(11vw + var(--copy-inset) + 20px);align-items:stretch}
 .exhibit-silence .exhibit-copy>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
